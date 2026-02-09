@@ -1,0 +1,71 @@
+import { useState } from "react";
+
+export default function Home() {
+  const [caption, setCaption] = useState("");
+  const [platform, setPlatform] = useState("instagram");
+  const [scheduledAt, setScheduledAt] = useState("");
+  const [image, setImage] = useState(null);
+  const [msg, setMsg] = useState("");
+
+  async function submit(e) {
+    e.preventDefault();
+    setMsg("");
+
+    const fd = new FormData();
+    fd.append("caption", caption);
+    fd.append("platform", platform);
+    fd.append("scheduledAt", scheduledAt);
+    fd.append("image", image);
+
+    const r = await fetch("/api/schedule", { method: "POST", body: fd });
+    const j = await r.json();
+    if (!r.ok) setMsg(j.error || "Failed");
+    else setMsg("Scheduled!");
+  }
+
+  return (
+    <main style={{ maxWidth: 520, margin: "40px auto", fontFamily: "system-ui" }}>
+      <h1>Social photo scheduler</h1>
+
+      <form onSubmit={submit} style={{ display: "grid", gap: 12 }}>
+        <label>
+          Platform
+          <select value={platform} onChange={(e) => setPlatform(e.target.value)} style={{ width: "100%" }}>
+            <option value="instagram">Instagram</option>
+            <option value="facebook">Facebook</option>
+          </select>
+        </label>
+
+        <label>
+          Caption
+          <textarea value={caption} onChange={(e) => setCaption(e.target.value)} rows={4} style={{ width: "100%" }} />
+        </label>
+
+        <label>
+          Scheduled time
+          <input
+            type="datetime-local"
+            value={scheduledAt}
+            onChange={(e) => setScheduledAt(e.target.value)}
+            style={{ width: "100%" }}
+          />
+        </label>
+
+        <label>
+          Photo
+          <input type="file" accept="image/*" onChange={(e) => setImage(e.target.files?.[0])} />
+        </label>
+
+        <button type="submit" disabled={!image || !scheduledAt || !caption}>
+          Schedule post
+        </button>
+
+        {msg && <p>{msg}</p>}
+      </form>
+
+      <p style={{ marginTop: 18, color: "#555" }}>
+        Note: auto-posting requires platform API permissions. This starter saves schedules and a worker “posts” them (mock).
+      </p>
+    </main>
+  );
+}
